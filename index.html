@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VO2 Max Recovery Calculator</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom styles for a subtle gradient and better UI */
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease-in-out;
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            transition: background-color 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+        .result-badge {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4f46e5;
+            background-color: #eef2ff;
+            border-radius: 0.75rem;
+        }
+        /* Style for the fitness charts */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 0.75rem;
+            text-align: center;
+        }
+        th {
+            background-color: #f9fafb;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-4xl w-full mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800">VO2 Max Estimator</h1>
+            <p class="text-lg text-gray-600 mt-2">Based on Heart Rate Recovery</p>
+        </header>
+
+        <main class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Input Card -->
+            <div class="card p-6 md:p-8">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-6">Enter Your Data</h2>
+                <form id="vo2-form" class="space-y-4">
+                    
+                    <!-- Demographic Data -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="age" class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                            <input type="number" id="age" class="input-field" placeholder="e.g., 35" required>
+                        </div>
+                        <div>
+                            <label for="weight" class="block text-sm font-medium text-gray-700 mb-1">Weight (kg)</label>
+                            <input type="number" id="weight" class="input-field" placeholder="e.g., 70" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                        <div class="flex gap-4 p-2 bg-gray-50 rounded-lg border border-gray-200">
+                            <label class="flex-1 text-center cursor-pointer">
+                                <input type="radio" name="gender" value="male" class="sr-only" checked>
+                                <span class_name="gender-option block p-2 rounded-md transition">Male</span>
+                            </label>
+                            <label class="flex-1 text-center cursor-pointer">
+                                <input type="radio" name="gender" value="female" class="sr-only">
+                                <span class_name="gender-option block p-2 rounded-md transition">Female</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Heart Rate Data -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-700 mt-6 mb-3">Heart Rate (bpm)</h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label for="hr-max" class="block text-sm font-medium text-gray-700 mb-1">Max Heart Rate (at end of effort)</label>
+                                <input type="number" id="hr-max" class="input-field" placeholder="e.g., 185" required>
+                            </div>
+                            <div>
+                                <label for="hr-1" class="block text-sm font-medium text-gray-700 mb-1">HR at 1 Min Post-Exercise</label>
+                                <input type="number" id="hr-1" class="input-field" placeholder="e.g., 155" required>
+                            </div>
+                            <!-- Optional inputs as requested -->
+                            <div>
+                                <label for="hr-2" class="block text-sm font-medium text-gray-700 mb-1">HR at 2 Mins Post-Exercise (Optional)</label>
+                                <input type="number" id="hr-2" class="input-field" placeholder="Data not used in this formula">
+                            </div>
+                            <div>
+                                <label for="hr-3" class="block text-sm font-medium text-gray-700 mb-1">HR at 3 Mins Post-Exercise (Optional)</label>
+                                <input type="number" id="hr-3" class="input-field" placeholder="Data not used in this formula">
+                            </div>
+                            <div>
+                                <label for="hr-4" class="block text-sm font-medium text-gray-700 mb-1">HR at 4 Mins Post-Exercise (Optional)</label>
+                                <input type="number" id="hr-4" class="input-field" placeholder="Data not used in this formula">
+                            </div>
+                            <div>
+                                <label for="hr-5" class="block text-sm font-medium text-gray-700 mb-1">HR at 5 Mins Post-Exercise (Optional)</label>
+                                <input type="number" id="hr-5" class="input-field" placeholder="Data not used in this formula">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary w-full mt-4">Calculate VO2 Max</button>
+                </form>
+            </div>
+
+            <!-- Result Card -->
+            <div class="card p-6 md:p-8 flex flex-col">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-6">Your Estimated Score</h2>
+                <div id="result-container" class="text-center flex-grow flex flex-col items-center justify-center bg-gray-50 p-6 rounded-lg" style="display: none;">
+                    <div class_name="mb-4">
+                        <span class="block text-sm font-medium text-gray-600">Heart Rate Recovery (1-Min)</span>
+                        <span id="hrr-result" class="text-2xl font-bold text-indigo-600">-- bpm</span>
+                    </div>
+                    <div class_name="mb-6">
+                        <span class="block text-lg font-medium text-gray-600">Estimated VO2 Max</span>
+                        <span id="vo2-result" class="result-badge mt-2">--</span>
+                        <span class="block text-sm text-gray-500 mt-1">ml/kg/min</span>
+                    </div>
+                    <p id="fitness-level" class="text-lg font-semibold text-gray-700"></p>
+                </div>
+                
+                <div id="welcome-message" class="text-center flex-grow flex flex-col items-center justify-center bg-gray-50 p-6 rounded-lg">
+                    <svg class="w-16 h-16 text-indigo-300 mb-4" fill="none" stroke="currentColor" viewBox="0 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    <p class="text-gray-600">Your results will appear here after calculation.</p>
+                </div>
+
+                <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg text-blue-800">
+                    <h4 class="font-semibold">How is this calculated?</h4>
+                    <p class="text-sm">This score is estimated using a formula based on your Age, Gender, and 1-Minute Heart Rate Recovery (HRR1). While we've included fields for weight and 2-5 min HR data as you requested, they are not required for this specific estimation formula.</p>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Fitness Category Charts -->
+        <footer class="mt-8">
+            <div class="card p-6 md:p-8">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4 text-center">VO2 Max Fitness Categories (ml/kg/min)</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Men's Chart -->
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-600 text-center mb-3">Men</h3>
+                        <div class="overflow-x-auto">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Age</th>
+                                        <th>Poor</th>
+                                        <th>Fair</th>
+                                        <th>Good</th>
+                                        <th>Excellent</th>
+                                        <th>Superior</th>
+                                    </tr>
+                                <thead>
+                                <tbody>
+                                    <tr>
+                                        <td>20-29</td>
+                                        <td>&lt; 38</td>
+                                        <td>38-43</td>
+                                        <td>44-50</td>
+                                        <td>51-56</td>
+                                        <td>&gt; 56</td>
+                                    </tr>
+                                    <tr>
+                                        <td>30-39</td>
+                                        <td>&lt; 35</td>
+                                        <td>35-40</td>
+                                        <td>41-46</td>
+                                        <td>47-53</td>
+                                        <td>&gt; 53</td>
+                                    </tr>
+                                    <tr>
+                                        <td>40-49</td>
+                                        <td>&lt; 32</td>
+                                        <td>32-37</td>
+                                        <td>38-43</td>
+                                        <td>44-50</td>
+                                        <td>&gt; 50</td>
+                                    </tr>
+                                    <tr>
+                                        <td>50-59</td>
+                                        <td>&lt; 29</td>
+                                        <td>29-34</td>
+                                        <td>35-40</td>
+                                        <td>41-46</td>
+                                        <td>&gt; 46</td>
+                                    </tr>
+                                    <tr>
+                                        <td>60+</td>
+                                        <td>&lt; 26</td>
+                                        <td>26-31</td>
+                                        <td>32-37</td>
+                                        <td>38-43</td>
+                                        <td>&gt; 43</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Women's Chart -->
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-600 text-center mb-3">Women</h3>
+                        <div class="overflow-x-auto">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Age</th>
+                                        <th>Poor</th>
+                                        <th>Fair</th>
+                                        <th>Good</th>
+                                        <th>Excellent</th>
+                                        <th>Superior</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>20-29</td>
+                                        <td>&lt; 29</td>
+                                        <td>29-34</td>
+                                        <td>35-41</td>
+                                        <td>42-47</td>
+                                        <td>&gt; 47</td>
+                                    </tr>
+                                    <tr>
+                                        <td>30-39</td>
+                                        <td>&lt; 27</td>
+                                        <td>27-32</td>
+                                        <td>33-38</td>
+                                        <td>39-44</td>
+                                        <td>&gt; 44</td>
+                                    </tr>
+                                    <tr>
+                                        <td>40-49</td>
+                                        <td>&lt; 24</td>
+                                        <td>24-29</td>
+                                        <td>30-35</td>
+                                        <td>36-41</td>
+                                        <td>&gt; 41</td>
+                                    </tr>
+                                    <tr>
+                                        <td>50-59</td>
+                                        <td>&lt; 21</td>
+                                        <td>21-26</td>
+                                        <td>27-32</td>
+                                        <td>33-38</td>
+                                        <td>&gt; 38</td>
+                                    </tr>
+                                    <tr>
+                                        <td>60+</td>
+                                        <td>&lt; 19</td>
+                                        <td>19-23</td>
+                                        <td>24-29</td>
+                                        <td>30-35</td>
+                                        <td>&gt; 35</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 text-center mt-4">*Charts are based on data from various fitness standards (e.g., ACSM). Categories may vary slightly by source.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Data for VO2 Max categories
+        const vo2MaxCategories = {
+            male: [
+                { age: 29, ranges: [38, 43, 50, 56] },
+                { age: 39, ranges: [35, 40, 46, 53] },
+                { age: 49, ranges: [32, 37, 43, 50] },
+                { age: 59, ranges: [29, 34, 40, 46] },
+                { age: 100, ranges: [26, 31, 37, 43] } // 60+
+            ],
+            female: [
+                { age: 29, ranges: [29, 34, 41, 47] },
+                { age: 39, ranges: [27, 32, 38, 44] },
+                { age: 49, ranges: [24, 29, 35, 41] },
+                { age: 59, ranges: [21, 26, 32, 38] },
+                { age: 100, ranges: [19, 23, 29, 35] } // 60+
+            ]
+        };
+        const categoryLabels = ["Poor", "Fair", "Good", "Excellent", "Superior"];
+
+        // Function to get fitness level
+        function getFitnessLevel(vo2, age, gender) {
+            const categories = vo2MaxCategories[gender];
+            if (!categories) return "";
+            
+            const ageGroup = categories.find(group => age <= group.age);
+            if (!ageGroup) return "";
+
+            const ranges = ageGroup.ranges;
+            if (vo2 < ranges[0]) return categoryLabels[0];
+            if (vo2 <= ranges[1]) return categoryLabels[1];
+            if (vo2 <= ranges[2]) return categoryLabels[2];
+            if (vo2 <= ranges[3]) return categoryLabels[3];
+            return categoryLabels[4]; // Superior
+        }
+
+        // Handle form submission
+        const form = document.getElementById('vo2-form');
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Get values
+            const age = parseFloat(document.getElementById('age').value);
+            const maxHR = parseFloat(document.getElementById('hr-max').value);
+            const hr1 = parseFloat(document.getElementById('hr-1').value);
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+
+            // Simple validation
+            if (isNaN(age) || isNaN(maxHR) || isNaN(hr1)) {
+                alert("Please fill in all required fields (Age, Max HR, HR at 1 Min) with valid numbers.");
+                return;
+            }
+            if (hr1 >= maxHR) {
+                alert("Heart rate at 1 minute must be lower than your max heart rate.");
+                return;
+            }
+
+            // Calculate HRR1
+            const hrr1 = maxHR - hr1;
+
+            // Calculate VO2 Max
+            // Formula from D. S. B. et al. (2011)
+            const genderValue = (gender === 'male') ? 1 : 0;
+            const vo2Max = 43.14 + (0.368 * hrr1) - (0.337 * age) + (7.905 * genderValue);
+            
+            // Get fitness level
+            const fitnessLevel = getFitnessLevel(vo2Max, age, gender);
+
+            // Display results
+            document.getElementById('hrr-result').textContent = `${hrr1} bpm`;
+            document.getElementById('vo2-result').textContent = vo2Max.toFixed(1);
+            document.getElementById('fitness-level').textContent = `Your fitness level is: ${fitnessLevel}`;
+            
+            document.getElementById('result-container').style.display = 'flex';
+            document.getElementById('welcome-message').style.display = 'none';
+        });
+
+        // Handle gender radio button styling
+        const genderOptions = document.querySelectorAll('input[name="gender"]');
+        genderOptions.forEach(option => {
+            option.addEventListener('change', function() {
+                // Reset all styles
+                document.querySelectorAll('.gender-option').forEach(span => {
+                    span.classList.remove('bg-indigo-100', 'text-indigo-700', 'font-semibold');
+                    span.classList.add('text-gray-600');
+                });
+                // Apply active style
+                if (this.checked) {
+                    const span = this.nextElementSibling;
+                    span.classList.add('bg-indigo-100', 'text-indigo-700', 'font-semibold');
+                    span.classList.remove('text-gray-600');
+                }
+            });
+        });
+        // Set initial style for checked gender
+        document.querySelector('input[name="gender"]:checked').nextElementSibling.classList.add('bg-indigo-100', 'text-indigo-700', 'font-semibold');
+        document.querySelector('input[name="gender"]:checked').nextElementSibling.classList.remove('text-gray-600');
+
+    </script>
+</body>
+</html>
